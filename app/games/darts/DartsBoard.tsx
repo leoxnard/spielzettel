@@ -209,6 +209,7 @@ export function DartsBoard({
                   variant="secondary"
                   className="shrink-0"
                   onClick={() => commit({ playerId: current.id, darts: draftDarts })}
+                  disabled={draftDarts.length === 0}
                 >
                   {t.darts.commitTurn}
                 </Button>

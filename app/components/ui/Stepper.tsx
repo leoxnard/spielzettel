@@ -49,8 +49,10 @@ export function Stepper({ value, onChange, min, max, label }: StepperProps) {
         min={min}
         max={max}
         aria-label={label}
-        onFocus={() => {
+        onFocus={(e) => {
           focused.current = true;
+          // Typing replaces the value instead of appending to it ("026").
+          e.target.select();
         }}
         onBlur={() => {
           focused.current = false;

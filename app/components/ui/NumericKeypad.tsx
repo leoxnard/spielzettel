@@ -203,8 +203,10 @@ export function NumericKeypad({
         value={draft}
         placeholder={placeholder}
         aria-label={label}
-        onFocus={() => {
+        onFocus={(e) => {
           focusedRef.current = true;
+          // Typing replaces the value instead of appending to it ("05").
+          e.target.select();
         }}
         onBlur={() => {
           focusedRef.current = false;

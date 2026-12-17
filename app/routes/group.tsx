@@ -212,7 +212,7 @@ function Leaderboard({ stats, games }: { stats: GroupStats; games: GameRow[] }) 
                   <div className="mb-1 flex items-baseline justify-between gap-2">
                     <span className="truncate text-sm font-medium">{p.name}</span>
                     <span className="shrink-0 text-xs text-muted">
-                      {t.group.winsLabel(p.wins)} · {p.played} {t.group.played}
+                      {t.group.winsLabel(p.wins)} · {t.group.totalGames(p.played)}
                     </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-field">

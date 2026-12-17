@@ -447,7 +447,6 @@ export const de = {
       "Diese beiden haben zusammen gespielt – Zusammenführen nicht möglich.",
     mergeConfirm: (from: string, to: string) =>
       `„${from}“ dauerhaft in „${to}“ zusammenführen? Das ändert alle bisherigen Spiele dieser Gruppe.`,
-    played: "Spiele",
     winsLabel: (n: number) => `${n} ${n === 1 ? "Sieg" : "Siege"}`,
     gamesByType: "Spiele nach Typ",
     games: "Spiele",
