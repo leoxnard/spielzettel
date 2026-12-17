@@ -43,6 +43,7 @@ export function BidTricksEditor({
         min={0}
         max={max}
         label={`${label} ${player.name}`}
+        compact
       />
     </label>
   );

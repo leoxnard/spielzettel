@@ -1,4 +1,5 @@
 import { NumericKeypad } from "~/components/ui/NumericKeypad";
+import { cx } from "~/lib/cx";
 
 interface MiniStepperProps {
   /** null = not yet entered (shows "–"); the first "+" commits an explicit 0. */
@@ -7,10 +8,12 @@ interface MiniStepperProps {
   min: number;
   max: number;
   label: string;
+  /** Narrower field, for editors that put two steppers side by side. */
+  compact?: boolean;
 }
 
 /** Compact stepper for per-player round entries. */
-export function MiniStepper({ value, onChange, min, max, label }: MiniStepperProps) {
+export function MiniStepper({ value, onChange, min, max, label, compact }: MiniStepperProps) {
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   const buttonClass =
     "flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-base transition-colors hover:bg-field disabled:opacity-40 disabled:pointer-events-none";
@@ -26,7 +29,7 @@ export function MiniStepper({ value, onChange, min, max, label }: MiniStepperPro
   };
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className={cx("flex items-center", compact ? "gap-1" : "gap-1.5")}>
       <button
         type="button"
         className={buttonClass}
@@ -43,7 +46,10 @@ export function MiniStepper({ value, onChange, min, max, label }: MiniStepperPro
         max={max}
         label={label}
         placeholder="–"
-        className="h-9 w-20 rounded-lg border border-border bg-field text-center font-display text-lg font-semibold placeholder:text-muted/60 focus:border-primary focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className={cx(
+          compact ? "w-12!" : "w-20",
+          "h-9 rounded-lg border border-border bg-field text-center font-display text-lg font-semibold placeholder:text-muted/60 focus:border-primary focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+        )}
       />
       <button
         type="button"
