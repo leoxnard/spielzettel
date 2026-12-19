@@ -92,12 +92,12 @@ export function NumericKeypad({
     }
   }, [value]);
 
+  // The ref is updated synchronously: a commit can run before React renders
+  // the last key press (e.g. iOS fires blur in the same tap).
   const setDraftBoth = (updater: string | ((prev: string) => string)) => {
-    setDraft((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      draftRef.current = next;
-      return next;
-    });
+    const next = typeof updater === "function" ? updater(draftRef.current) : updater;
+    draftRef.current = next;
+    setDraft(next);
   };
 
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
@@ -141,15 +141,7 @@ export function NumericKeypad({
 
   const handleFocus = () => {
     focusedRef.current = true;
-    if (touch) setIsOpen(true);
-  };
-
-  const handleBlur = (e: React.FocusEvent) => {
-    // Don't blur if clicking inside the keypad
-    if (keypadRef.current?.contains(e.relatedTarget as Node)) return;
-    focusedRef.current = false;
-    commitDraft();
-    setIsOpen(false);
+    setIsOpen(true);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -157,7 +149,7 @@ export function NumericKeypad({
       e.preventDefault();
       commitDraft();
     } else if (e.key === "Escape") {
-      setDraft(value === null ? "" : String(value));
+      setDraftBoth(value === null ? "" : String(value));
     }
   };
 
@@ -181,16 +173,31 @@ export function NumericKeypad({
 
   const goNext = () => {
     const target = findNextTarget(inputRef.current);
-    if (target?.kind === "submit") closeKeypad();
-    else commitDraft();
+    closeKeypad();
     goTo(target);
   };
 
   const closeKeypad = () => {
     commitDraft();
+    focusedRef.current = false;
     setIsOpen(false);
     inputRef.current?.blur();
   };
+
+  // The sheet closes on "Fertig"/"Weiter" or a tap outside it — never on blur:
+  // iOS blurs the field on every key tap (buttons there can't take focus).
+  const closeRef = useRef(closeKeypad);
+  closeRef.current = closeKeypad;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (keypadRef.current?.contains(target) || inputRef.current?.contains(target)) return;
+      closeRef.current();
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [isOpen]);
 
   if (!touch) {
     return (
@@ -250,7 +257,6 @@ export function NumericKeypad({
         placeholder={placeholder}
         aria-label={label}
         onFocus={handleFocus}
-        onBlur={handleBlur}
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
         readOnly
